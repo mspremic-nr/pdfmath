@@ -91,7 +91,6 @@ class action_plugin_pdfmath extends ActionPlugin
     
     public function resetCaptionCounters(Event $event)
     {
-        \dokuwiki\Logger::error('pdfmath reset', [$GLOBALS['ID'] ?? '', plugin_load('syntax', 'latexcaption_caption') ? 'found' : 'missing']);
         global $caption_count;
         $caption_count = [];
     
@@ -132,7 +131,19 @@ class action_plugin_pdfmath extends ActionPlugin
             $style = sprintf('width:%.2fmm; height:%.2fmm;', $w / self::SCALE / 96 * 25.4, $h / self::SCALE / 96 * 25.4);
             $img = '<img src="' . hsc($file) . '" style="' . $style . ($display ? '' : ' vertical-align:middle;') . '" />';
 
-            return $display ? '<div style="text-align:center; margin:0.6em 0;">' . $img . '</div>' : $img;
+            $plain = html_entity_decode($tex, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if ($display) {
+                preg_match_all('/\\\\label\{([^}]+)\}/', $plain, $labels);
+                $anchors = '';
+                foreach ($labels[1] as $label) {
+                    $anchors .= '<a name="pdfmath_' . md5(trim($label)) . '"></a>';
+                }
+                return '<div style="text-align:center; margin:0.6em 0;">' . $anchors . $img . '</div>';
+            }
+            if (preg_match('/^\\\\(?:eq)?ref\{([^}]+)\}$/', trim($plain), $ref)) {
+                return '<a href="#pdfmath_' . md5(trim($ref[1])) . '">' . $img . '</a>';
+            }
+            return $img;
         }, $html, -1, $count, PREG_UNMATCHED_AS_NULL);
     }
 
