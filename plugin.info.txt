@@ -1,0 +1,7 @@
+base   pdfmath
+author Your Name
+email  you@example.com
+date   2026-11-13
+name   PDF Math
+desc   Replaces TeX formulas with rendered SVG images in dw2pdf exports
+url    -
